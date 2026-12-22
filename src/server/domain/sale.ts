@@ -1,3 +1,4 @@
+import { exactNumber } from '@/lib/exact-number';
 import { divideRounding } from '@/lib/fx';
 import type { TaxCalculation, TaxLeg } from './tax';
 
@@ -82,7 +83,7 @@ export function marginOf(revenue: bigint, cost: bigint): Margin {
     revenue,
     cost,
     margin,
-    basisPoints: revenue === 0n ? null : Number(divideRounding(margin * 10_000n, revenue)),
+    basisPoints: revenue === 0n ? null : exactNumber(divideRounding(margin * 10_000n, revenue)),
   };
 }
 

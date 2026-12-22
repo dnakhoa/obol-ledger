@@ -2,16 +2,11 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import prettier from 'eslint-config-prettier/flat';
+import noMoneyAsNumber from './eslint-rules/no-money-as-number.mjs';
 
 // `no-restricted-syntax` replaces its list rather than adding to it, so a block
 // that needs more selectors has to repeat these.
 const restrictedEverywhere = [
-  {
-    // Money is stored in integer minor units. Floating point arithmetic on
-    // it silently loses cents, so the domain uses bigint end to end.
-    selector: "NewExpression[callee.name='Number'][arguments.0.type='Identifier']",
-    message: 'Do not coerce money values with Number(); keep them as bigint.',
-  },
   {
     // Short arrows stay fine as callbacks and one-line helpers. Anything
     // with a body at module level gets the keyword, so it reads as a step.
@@ -40,6 +35,16 @@ export default defineConfig([
       // one that only reads it. Return the new value instead.
       'no-param-reassign': ['error', { props: true }],
     },
+  },
+  {
+    // The one rule that needs types, which take longer to load, so they are
+    // loaded for application code, scripts and tests and not for config files.
+    files: ['src/**/*.{ts,tsx}', 'scripts/**/*.ts', 'tests/**/*.ts'],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    plugins: { ledger: { rules: { 'no-money-as-number': noMoneyAsNumber } } },
+    rules: { 'ledger/no-money-as-number': 'error' },
   },
   {
     // Pages and components are left out: their return type is always JSX, and

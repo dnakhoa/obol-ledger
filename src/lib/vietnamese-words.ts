@@ -1,3 +1,4 @@
+import { exactNumber } from './exact-number';
 import { exponentOf, type CurrencyCode } from './money';
 
 /**
@@ -49,7 +50,7 @@ export function numberInWords(value: bigint): string {
 
   // Groups of three, least significant first.
   const groups: number[] = [];
-  for (let rest = value; rest > 0n; rest /= 1000n) groups.push(Number(rest % 1000n));
+  for (let rest = value; rest > 0n; rest /= 1000n) groups.push(exactNumber(rest % 1000n));
 
   const parts: string[] = [];
   for (let index = groups.length - 1; index >= 0; index -= 1) {
