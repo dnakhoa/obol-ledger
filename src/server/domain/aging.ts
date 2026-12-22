@@ -1,3 +1,5 @@
+import { exactNumber } from '@/lib/exact-number';
+
 /**
  * How old the money owed is.
  *
@@ -213,7 +215,7 @@ export function ageAccount(
     byBucket,
     // Basis points, so a share of an integer never becomes a float before the
     // string it is about to be printed as.
-    overdueBasisPoints: total > 0n ? Number((overdue * 10_000n) / total) : 0,
+    overdueBasisPoints: total > 0n ? exactNumber((overdue * 10_000n) / total) : 0,
   };
 }
 

@@ -1,6 +1,7 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { err, ok, type Result } from '@/lib/result';
 import { newId } from '@/lib/id';
+import { exactNumber } from '@/lib/exact-number';
 import { convert, parseRate } from '@/lib/fx';
 import type { CurrencyCode, MinorUnits } from '@/lib/money';
 import { ledgerMessages, type Locale } from '@/lib/i18n';
@@ -354,7 +355,7 @@ export function createLandedCostService(database: Database, orgId: string) {
           goods: money(goods),
           charges: money(capitalised),
           landed: money(landed),
-          upliftBasisPoints: goods > 0n ? Number((capitalised * 10_000n) / goods) : 0,
+          upliftBasisPoints: goods > 0n ? exactNumber((capitalised * 10_000n) / goods) : 0,
           lots: layers.map((layer) => ({
             id: layer.id,
             reference: layer.reference,
@@ -417,7 +418,7 @@ export function createLandedCostService(database: Database, orgId: string) {
             landed: toMoneyDto(landed as MinorUnits, org.functionalCurrency),
             // Basis points rather than a float: "21.43%" is a presentation
             // concern and a percentage of an integer should not become one.
-            upliftBasisPoints: goods > 0n ? Number((charges * 10_000n) / goods) : 0,
+            upliftBasisPoints: goods > 0n ? exactNumber((charges * 10_000n) / goods) : 0,
           });
         }
 

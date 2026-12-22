@@ -1,3 +1,4 @@
+import { exactNumber } from './exact-number';
 import { minorUnits, type MinorUnits } from './money';
 
 /**
@@ -79,5 +80,5 @@ export function buildLinearScale(
  */
 export function heightPercent(value: MinorUnits, top: MinorUnits): number {
   if (top <= 0n) return 0;
-  return Number((value * 10_000n) / top) / 100;
+  return exactNumber((value * 10_000n) / top) / 100;
 }

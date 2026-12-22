@@ -1,3 +1,5 @@
+import { exactNumber } from './exact-number';
+
 /**
  * Prefixed, lexicographically sortable identifiers — `acct_01JBQ…`.
  *
@@ -18,7 +20,7 @@ function encodeTimestamp(milliseconds: number): string {
   let remaining = BigInt(milliseconds);
   let out = '';
   for (let i = 0; i < TIMESTAMP_CHARS; i += 1) {
-    out = CROCKFORD[Number(remaining % 32n)] + out;
+    out = CROCKFORD[exactNumber(remaining % 32n)] + out;
     remaining /= 32n;
   }
   return out;
@@ -29,7 +31,7 @@ function encodeRandom(bytes: Uint8Array): string {
   for (const byte of bytes) value = (value << 8n) | BigInt(byte);
   let out = '';
   for (let i = 0; i < RANDOM_CHARS; i += 1) {
-    out = CROCKFORD[Number(value % 32n)] + out;
+    out = CROCKFORD[exactNumber(value % 32n)] + out;
     value /= 32n;
   }
   return out;
