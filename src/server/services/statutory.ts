@@ -7,6 +7,7 @@ import {
   type AccountFigure,
   type FilledForm,
   type StatutoryForm,
+  type StatutoryForms,
 } from '@/server/domain/statutory';
 import { accounts, organizations, postings, transactions } from '@/server/db/schema';
 import { withTenant } from '@/server/db/tenancy';
@@ -58,7 +59,7 @@ export type StatutoryStatement = {
 export function createStatutoryService(database: Database, orgId: string) {
   return {
     /** The forms this organisation's chart reports on, or null outside Vietnam's charts. */
-    async forms() {
+    async forms(): Promise<StatutoryForms | null> {
       return withTenant(database, orgId, async (tx) =>
         formsFor((await org(tx, orgId)).chartTemplate),
       );

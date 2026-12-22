@@ -130,6 +130,7 @@ export function createReportingService(database: Database, orgId: string) {
         const limit = Math.min(Math.max(options.limit, 1), 100);
         const after = options.cursor ? decodeCursor(options.cursor) : undefined;
         const backward = options.direction === 'backward' && after !== undefined;
+        const beyond = backward ? sql`>` : sql`<`;
 
         const ledger = tx
           .select({
@@ -160,9 +161,7 @@ export function createReportingService(database: Database, orgId: string) {
           .from(ledger)
           .where(
             after
-              ? backward
-                ? sql`(${ledger.occurredAt}, ${ledger.postingId}) > (${after.occurredAt}, ${after.id})`
-                : sql`(${ledger.occurredAt}, ${ledger.postingId}) < (${after.occurredAt}, ${after.id})`
+              ? sql`(${ledger.occurredAt}, ${ledger.postingId}) ${beyond} (${after.occurredAt}, ${after.id})`
               : undefined,
           )
           .orderBy(

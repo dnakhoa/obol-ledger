@@ -243,7 +243,10 @@ export function createDispatcher(database: Database, orgId: string, deps: Dispat
         },
   ): Promise<'succeeded' | 'failed' | 'retrying'> {
     const exhausted = !outcome.ok && (!outcome.retryable || delivery.attempts >= MAX_ATTEMPTS);
-    const status = outcome.ok ? 'succeeded' : exhausted ? 'failed' : 'pending';
+    const failure = exhausted ? 'failed' : 'retrying';
+    const result = outcome.ok ? 'succeeded' : failure;
+    // A delivery waiting for its next attempt is stored as pending.
+    const status = result === 'retrying' ? 'pending' : result;
 
     await withTenant(database, orgId, async (tx) => {
       await tx
@@ -285,7 +288,7 @@ export function createDispatcher(database: Database, orgId: string, deps: Dispat
       }
     });
 
-    return outcome.ok ? 'succeeded' : exhausted ? 'failed' : 'retrying';
+    return result;
   }
 }
 

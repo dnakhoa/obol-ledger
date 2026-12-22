@@ -14,10 +14,16 @@ export function canonicalize(value: unknown): string {
 
   const entries = Object.entries(value as Record<string, unknown>)
     .filter(([, entryValue]) => entryValue !== undefined)
-    .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
+    .sort(([left], [right]) => byCodeUnit(left, right))
     .map(([key, entryValue]) => `${JSON.stringify(key)}:${canonicalize(entryValue)}`);
 
   return `{${entries.join(',')}}`;
+}
+
+/** Not `localeCompare`: a fingerprint must not depend on the server's locale. */
+function byCodeUnit(left: string, right: string): number {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
 }
 
 /** Stable fingerprint of a request body, used to detect idempotency-key misuse. */

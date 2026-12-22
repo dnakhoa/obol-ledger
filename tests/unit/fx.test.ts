@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { convert, formatRate, impliedRate, parseRate, RATE_SCALE } from '@/lib/fx';
 import { minorUnits, type CurrencyCode } from '@/lib/money';
 
-const rate = (value: string): bigint => {
+function rate(value: string): bigint {
   const parsed = parseRate(value);
   if (typeof parsed !== 'bigint') throw new Error(`bad rate: ${parsed}`);
   return parsed;
-};
+}
 
 describe('rates', () => {
   it('round-trips a decimal exactly', () => {

@@ -112,9 +112,9 @@ function declaresExecutableNamespace(text: string): boolean {
 function decodeAttribute(value: string): string {
   const named: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
   return value.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(\w+));/giu, (whole, hex, decimal, name) => {
-    const code = hex ? Number.parseInt(String(hex), 16) : decimal ? Number(decimal) : undefined;
-    if (code !== undefined) return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
-    return named[String(name)] ?? whole;
+    if (name) return named[String(name)] ?? whole;
+    const code = hex ? Number.parseInt(String(hex), 16) : Number(decimal);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
   });
 }
 

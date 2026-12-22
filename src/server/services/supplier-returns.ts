@@ -393,7 +393,9 @@ export function createSupplierReturnService(database: Database, orgId: string) {
     },
 
     /** Newest first. */
-    async list(options: { itemId?: string; limit?: number } = {}) {
+    async list(
+      options: { itemId?: string; limit?: number } = {},
+    ): Promise<SupplierReturnSummary[]> {
       return withTenant(database, orgId, async (tx) => {
         const org = await organisation(tx, orgId);
         const rows = await tx

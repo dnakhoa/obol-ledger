@@ -63,6 +63,25 @@ export type EInvoiceSummary = {
   readonly sha256: string;
 };
 
+export type BuyerDetails = {
+  readonly name: string;
+  readonly legalName: string | null;
+  readonly taxId: string | null;
+  readonly address: string | null;
+};
+
+/** An invoice as the list shows it, with the sale and customer it belongs to. */
+export type ListedEInvoice = EInvoiceSummary & {
+  readonly saleReference: string;
+  readonly buyer: string;
+};
+
+export type EInvoiceDocument = {
+  readonly filename: string;
+  readonly xml: string;
+  readonly sha256: string;
+};
+
 /** Ten digits, or ten, a dash and three for a branch. */
 export const VN_TAX_ID = /^\d{10}(-\d{3})?$/u;
 
@@ -117,7 +136,7 @@ export function createEInvoiceService(database: Database, orgId: string) {
       });
     },
 
-    async buyer(accountId: string) {
+    async buyer(accountId: string): Promise<BuyerDetails | null> {
       return withTenant(database, orgId, async (tx) => {
         const [row] = await tx
           .select({
@@ -146,7 +165,7 @@ export function createEInvoiceService(database: Database, orgId: string) {
     },
 
     /** Every e-invoice issued, newest first, with the sale and buyer it is for. */
-    async list(limit = 100) {
+    async list(limit = 100): Promise<ListedEInvoice[]> {
       return withTenant(database, orgId, async (tx) => {
         const rows = await tx
           .select({
@@ -168,7 +187,7 @@ export function createEInvoiceService(database: Database, orgId: string) {
     },
 
     /** The document itself, for download or for the provider. */
-    async document(einvoiceId: string) {
+    async document(einvoiceId: string): Promise<EInvoiceDocument | null> {
       return withTenant(database, orgId, async (tx) => {
         const [row] = await tx
           .select()
