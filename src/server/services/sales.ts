@@ -664,7 +664,8 @@ export type SalesService = ReturnType<typeof createSalesService>;
 function compareMinor(a: string, b: string): number {
   const x = BigInt(a);
   const y = BigInt(b);
-  return x === y ? 0 : x < y ? -1 : 1;
+  if (x === y) return 0;
+  return x < y ? -1 : 1;
 }
 
 /** An asset: a receivable on terms, or the bank for a cash sale. In any currency. */

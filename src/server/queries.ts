@@ -5,6 +5,7 @@ import { buildLinearScale, heightPercent } from '@/lib/chart-scale';
 import { type CurrencyCode, type MinorUnits } from '@/lib/money';
 import { formatAxisTick } from '@/lib/format';
 import type { Locale } from '@/lib/i18n';
+import { DATE_TAGS } from '@/lib/i18n/dates';
 import { toMoneyDto } from './services/serialize';
 import type { AccountDto, MoneyDto, TrialBalanceRow, TransactionDto } from './services/dto';
 import { ACCOUNT_TYPES, type AccountType } from './domain/account';
@@ -107,14 +108,11 @@ export async function loadDashboard(locale: Locale = 'en'): Promise<DashboardMod
 
   // The day labels along the chart follow the reader too. Without this they
   // grouped in English under bars whose figures grouped in Vietnamese.
-  const dayLabel = new Intl.DateTimeFormat(
-    locale === 'vi' ? 'vi-VN' : locale === 'ja' ? 'ja-JP' : 'en-GB',
-    {
-      month: 'short',
-      day: 'numeric',
-      timeZone: 'UTC',
-    },
-  );
+  const dayLabel = new Intl.DateTimeFormat(DATE_TAGS[locale], {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
 
   const values = volume.map((point) => BigInt(point.volume.minorUnits) as MinorUnits);
   const scale = buildLinearScale(values);

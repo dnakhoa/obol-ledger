@@ -282,8 +282,11 @@ export function createBankService(database: Database, orgId: string) {
     },
 
     /** The statement, newest first, each unmatched line with what it probably is. */
-    async lines(accountId: string, options: { limit?: number } = {}) {
-      return withTenant(database, orgId, async (tx): Promise<readonly StatementLine[]> => {
+    async lines(
+      accountId: string,
+      options: { limit?: number } = {},
+    ): Promise<readonly StatementLine[]> {
+      return withTenant(database, orgId, async (tx) => {
         const account = await reconcilable(tx, accountId);
         if (!account.ok) return [];
         const currency = account.value.currency;
@@ -397,7 +400,7 @@ export function createBankService(database: Database, orgId: string) {
     },
 
     /** Postings on the account from a day on that no statement line is matched to. */
-    async unmatchedPostings(accountId: string, from: string) {
+    async unmatchedPostings(accountId: string, from: string): Promise<OpenPosting[]> {
       return withTenant(database, orgId, (tx) => openPostings(tx, accountId, from, 0));
     },
 
@@ -706,7 +709,7 @@ async function store(
   return { importId, added: unique.length, skipped: rows.length - unique.length };
 }
 
-type OpenPosting = {
+export type OpenPosting = {
   readonly postingId: string;
   readonly transactionId: string;
   readonly occurredOn: string;

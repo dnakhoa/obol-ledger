@@ -5,7 +5,7 @@ import type { Database } from './db/types';
 import { createAccountService } from './services/accounts';
 import { createAttackService } from './services/attacks';
 import { createApiKeyService } from './services/api-keys';
-import { createAuthenticationService } from './services/authentication';
+import { createAuthenticationService, type AuthenticationService } from './services/authentication';
 import { createJournalService } from './services/journal';
 import { createReportingService } from './services/reporting';
 import { createPeriodService } from './services/periods';
@@ -76,7 +76,7 @@ export function servicesFor(orgId: string, database: Database = db()) {
  * Tenant-independent services. Authentication is the only one: resolving which
  * tenant a request belongs to necessarily happens before there is one.
  */
-export function authentication() {
+export function authentication(): AuthenticationService {
   return createAuthenticationService(db());
 }
 

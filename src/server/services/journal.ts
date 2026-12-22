@@ -351,16 +351,14 @@ export function createJournalService(database: Database, orgId: string) {
 
     const dto = toTransactionDto(transactionRow, dtos);
 
+    const recordedAs = status === 'pending' ? 'entry.pending' : 'entry.posted';
+
     // Announced from inside the transaction that wrote it. If the entry rolls
     // back — an unbalanced posting set, an overdraft, a serialisation failure
     // — the announcement rolls back with it, so no subscriber is ever told
     // about an entry that does not exist.
     await enqueue(tx, orgId, {
-      type: reversesTransactionId
-        ? 'entry.reversed'
-        : status === 'pending'
-          ? 'entry.pending'
-          : 'entry.posted',
+      type: reversesTransactionId ? 'entry.reversed' : recordedAs,
       data: { entry: dto, ...(reversesTransactionId ? { reverses: reversesTransactionId } : {}) },
     });
 
@@ -958,6 +956,7 @@ export function createJournalService(database: Database, orgId: string) {
       const direction = options.direction ?? 'forward';
       const after = options.cursor ? decodeCursor(options.cursor) : undefined;
       const backward = direction === 'backward' && after !== undefined;
+      const beyond = backward ? sql`>` : sql`<`;
 
       return withTenant(database, orgId, async (tx) => {
         // Filters combine with the keyset predicate rather than replacing it,
@@ -967,9 +966,7 @@ export function createJournalService(database: Database, orgId: string) {
         // instead of materialising them all.
         const filters = [
           after
-            ? backward
-              ? sql`(${transactions.occurredAt}, ${transactions.id}) > (${after.occurredAt}, ${after.id})`
-              : sql`(${transactions.occurredAt}, ${transactions.id}) < (${after.occurredAt}, ${after.id})`
+            ? sql`(${transactions.occurredAt}, ${transactions.id}) ${beyond} (${after.occurredAt}, ${after.id})`
             : undefined,
           options.accountId
             ? sql`exists (

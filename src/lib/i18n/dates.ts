@@ -17,7 +17,8 @@ import type { Locale } from './locales';
  * January here, on screen and in the spreadsheet importer alike.
  */
 
-const TAGS: Record<Locale, string> = { en: 'en-GB', vi: 'vi-VN', ja: 'ja-JP' };
+/** The regional tag each language formats dates under. */
+export const DATE_TAGS: Record<Locale, string> = { en: 'en-GB', vi: 'vi-VN', ja: 'ja-JP' };
 
 const VI_MONTH = (month: number) => `Tháng ${month}`;
 
@@ -37,7 +38,7 @@ export type DateFormats = {
 };
 
 export function dateFormats(locale: Locale): DateFormats {
-  const tag = TAGS[locale] ?? TAGS.en;
+  const tag = DATE_TAGS[locale] ?? DATE_TAGS.en;
   const utc = { timeZone: 'UTC' } as const;
 
   const dayEn = new Intl.DateTimeFormat(tag, {

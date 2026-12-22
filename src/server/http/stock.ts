@@ -62,11 +62,13 @@ export function quantityFor(
   }
 
   const places = `${item.quantityPrecision} decimal place${item.quantityPrecision === 1 ? '' : 's'}`;
-  const detail = !parsed.ok
-    ? parsed.error === 'too_many_decimals'
-      ? `"${input}" has more decimals than item ${item.id} is counted to: ${places} of ${item.unit}.`
-      : `"${input}" is not a quantity that can be stored.`
-    : 'A quantity must be greater than zero.';
+  let detail = 'A quantity must be greater than zero.';
+  if (!parsed.ok) {
+    detail =
+      parsed.error === 'too_many_decimals'
+        ? `"${input}" has more decimals than item ${item.id} is counted to: ${places} of ${item.unit}.`
+        : `"${input}" is not a quantity that can be stored.`;
+  }
 
   return {
     ok: false,
@@ -105,11 +107,59 @@ function decimal(minor: string, precision: number): string {
   return toQuantityString(BigInt(minor), precision);
 }
 
-export function presentItem(item: ItemSummary) {
+/** A record with its scaled quantity also written as a decimal. */
+type WithQuantity<T> = T & { readonly quantity: string };
+
+type PresentedItem = ItemSummary & { readonly onHand: string };
+type PresentedLayer = WithQuantity<LayerSummary> & { readonly remainingQuantity: string };
+
+type MovementDraw = MovementSummary['drawnFrom'][number];
+type PresentedMovement = WithQuantity<Omit<MovementSummary, 'drawnFrom'>> & {
+  readonly drawnFrom: readonly WithQuantity<MovementDraw>[];
+};
+type PresentedMovementResult = {
+  readonly movement: PresentedMovement;
+  readonly entry: MovementResult['entry'];
+};
+
+type SaleLine = SaleSummary['lines'][number];
+type SaleDraw = SaleLine['drawnFrom'][number];
+type PresentedSaleLine = WithQuantity<Omit<SaleLine, 'drawnFrom'>> & {
+  readonly creditedQuantity: string;
+  readonly drawnFrom: readonly WithQuantity<SaleDraw>[];
+};
+type PresentedSale = Omit<SaleSummary, 'lines'> & {
+  readonly lines: readonly PresentedSaleLine[];
+};
+type PresentedSaleResult = {
+  readonly sale: PresentedSale;
+  readonly entry: SaleResult['entry'];
+};
+
+type PresentedCreditNote = Omit<CreditNoteSummary, 'lines'> & {
+  readonly lines: readonly WithQuantity<CreditNoteSummary['lines'][number]>[];
+};
+type PresentedCreditNoteResult = {
+  readonly creditNote: PresentedCreditNote;
+  readonly entry: CreditNoteResult['entry'];
+};
+
+type PresentedSupplierReturn = WithQuantity<SupplierReturnSummary>;
+type PresentedSupplierReturnResult = {
+  readonly supplierReturn: PresentedSupplierReturn;
+  readonly entry: SupplierReturnResult['entry'];
+};
+
+type MarginRow = MarginReport['byItem'][number];
+type PresentedMargins = Omit<MarginReport, 'byItem'> & {
+  readonly byItem: readonly (MarginRow & { readonly quantitySold: string })[];
+};
+
+export function presentItem(item: ItemSummary): PresentedItem {
   return { ...item, onHand: decimal(item.onHandMinor, item.quantityPrecision) };
 }
 
-export function presentLayer(layer: LayerSummary, precision: number) {
+export function presentLayer(layer: LayerSummary, precision: number): PresentedLayer {
   return {
     ...layer,
     quantity: decimal(layer.quantityMinor, precision),
@@ -117,7 +167,7 @@ export function presentLayer(layer: LayerSummary, precision: number) {
   };
 }
 
-export function presentMovement(movement: MovementSummary, precision: number) {
+export function presentMovement(movement: MovementSummary, precision: number): PresentedMovement {
   return {
     ...movement,
     quantity: decimal(movement.quantityMinor, precision),
@@ -128,11 +178,14 @@ export function presentMovement(movement: MovementSummary, precision: number) {
   };
 }
 
-export function presentMovementResult(result: MovementResult, precision: number) {
+export function presentMovementResult(
+  result: MovementResult,
+  precision: number,
+): PresentedMovementResult {
   return { movement: presentMovement(result.movement, precision), entry: result.entry };
 }
 
-export function presentSale(sale: SaleSummary) {
+export function presentSale(sale: SaleSummary): PresentedSale {
   return {
     ...sale,
     lines: sale.lines.map((line) => ({
@@ -147,7 +200,7 @@ export function presentSale(sale: SaleSummary) {
   };
 }
 
-export function presentCreditNote(note: CreditNoteSummary) {
+export function presentCreditNote(note: CreditNoteSummary): PresentedCreditNote {
   return {
     ...note,
     lines: note.lines.map((line) => ({
@@ -157,23 +210,25 @@ export function presentCreditNote(note: CreditNoteSummary) {
   };
 }
 
-export function presentCreditNoteResult(result: CreditNoteResult) {
+export function presentCreditNoteResult(result: CreditNoteResult): PresentedCreditNoteResult {
   return { creditNote: presentCreditNote(result.creditNote), entry: result.entry };
 }
 
-export function presentSupplierReturn(entry: SupplierReturnSummary) {
+export function presentSupplierReturn(entry: SupplierReturnSummary): PresentedSupplierReturn {
   return { ...entry, quantity: decimal(entry.quantityMinor, entry.quantityPrecision) };
 }
 
-export function presentSupplierReturnResult(result: SupplierReturnResult) {
+export function presentSupplierReturnResult(
+  result: SupplierReturnResult,
+): PresentedSupplierReturnResult {
   return { supplierReturn: presentSupplierReturn(result.supplierReturn), entry: result.entry };
 }
 
-export function presentSaleResult(result: SaleResult) {
+export function presentSaleResult(result: SaleResult): PresentedSaleResult {
   return { sale: presentSale(result.sale), entry: result.entry };
 }
 
-export function presentMargins(report: MarginReport) {
+export function presentMargins(report: MarginReport): PresentedMargins {
   return {
     ...report,
     byItem: report.byItem.map((row) => ({

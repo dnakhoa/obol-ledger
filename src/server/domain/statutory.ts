@@ -1002,11 +1002,13 @@ export const STATUTORY_FORMS: Record<StatutoryForm, FormDefinition> = {
   'B02-DNN': B02_DNN,
 };
 
-/** The two forms a business keeps, by the circular its chart follows. */
-export function formsFor(chartTemplate: string): {
+export type StatutoryForms = {
   readonly balanceSheet: StatutoryForm;
   readonly incomeStatement: StatutoryForm;
-} | null {
+};
+
+/** The two forms a business keeps, by the circular its chart follows. */
+export function formsFor(chartTemplate: string): StatutoryForms | null {
   if (chartTemplate === 'vn_tt200') return { balanceSheet: 'B01-DN', incomeStatement: 'B02-DN' };
   if (chartTemplate === 'vn_tt133') return { balanceSheet: 'B01a-DNN', incomeStatement: 'B02-DNN' };
   return null;
