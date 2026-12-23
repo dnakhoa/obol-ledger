@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/cn';
+import { IntentLink } from './intent-link';
 import {
   AccountsIcon,
   BankIcon,
@@ -153,13 +153,13 @@ export function OverflowNav({ labels }: { labels: NavLabels }) {
       <ul className="flex flex-wrap gap-2">
         {OVERFLOW_LINKS.map(({ href, key, Icon }) => (
           <li key={href}>
-            <Link
+            <IntentLink
               href={href}
               className="border-line bg-surface text-ink-secondary hover:bg-surface-hover hover:text-ink flex min-h-11 items-center gap-2 rounded-lg border px-3 text-sm transition-colors duration-150"
             >
               <Icon className="text-ink-muted shrink-0" />
               {labels[key]}
-            </Link>
+            </IntentLink>
           </li>
         ))}
       </ul>
@@ -195,7 +195,7 @@ export function SidebarNav({ labels }: { labels: NavLabels }) {
                 {heading}
               </p>
             ) : null}
-            <Link
+            <IntentLink
               href={href}
               aria-current={active ? 'page' : undefined}
               className={cn(
@@ -207,7 +207,7 @@ export function SidebarNav({ labels }: { labels: NavLabels }) {
             >
               <Icon className="text-ink-muted shrink-0" />
               {labels[key]}
-            </Link>
+            </IntentLink>
           </div>
         );
       })}
@@ -234,7 +234,7 @@ export function MobileNav({ labels }: { labels: NavLabels }) {
           const active = isActive(pathname, href, exact);
           return (
             <li key={href} className="flex-1">
-              <Link
+              <IntentLink
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
@@ -244,7 +244,7 @@ export function MobileNav({ labels }: { labels: NavLabels }) {
               >
                 <Icon className={cn(active && 'text-ink')} />
                 {labels[key]}
-              </Link>
+              </IntentLink>
             </li>
           );
         })}
