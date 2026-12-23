@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/cn';
+import { IntentLink } from './intent-link';
 
 /**
  * Who you are, and the way out.
@@ -56,12 +56,12 @@ export function ViewerMenu({
           {labels.reading} <span className="text-ink-secondary font-medium">{orgName}</span>
         </p>
         {/* Trying needs no provider, so the way in is always offered. */}
-        <Link
+        <IntentLink
           href="/sign-in"
           className="bg-action text-action-ink hover:bg-action-hover flex h-9 w-full items-center justify-center rounded-lg text-sm font-medium transition-colors duration-150"
         >
           {canSignIn ? labels.signIn : labels.trySample}
-        </Link>
+        </IntentLink>
       </div>
     );
   }
@@ -102,12 +102,12 @@ export function ViewerMenu({
           )}
         >
           {sample && canSignIn ? (
-            <Link
+            <IntentLink
               href="/sign-in"
               className="text-ink hover:bg-surface-hover block w-full rounded-md px-2 py-1.5 text-left text-xs font-medium transition-colors duration-150"
             >
               {labels.keepIt}
-            </Link>
+            </IntentLink>
           ) : null}
           <button
             type="button"

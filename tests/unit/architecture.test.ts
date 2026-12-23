@@ -69,6 +69,9 @@ type Rule = {
   readonly because: string;
 };
 
+/** The files that draw the navigation around every page. */
+const SHELL = new Set(['app/(app)/layout.tsx', 'components/nav.tsx', 'components/viewer-menu.tsx']);
+
 const RULES: Rule[] = [
   {
     name: 'lib/ does not reach into the server',
@@ -118,6 +121,13 @@ const RULES: Rule[] = [
     because:
       'Components receive data as props from a page. Importing a service pulls a Postgres driver toward the browser bundle, and importing the schema pulls the whole of it.',
   },
+  {
+    name: 'the shell does not preload every page it links to',
+    within: (file) => SHELL.has(file),
+    forbids: (to) => to === 'next/link',
+    because:
+      'A next/link preloads as soon as it is visible, and the shell is visible on every page, so each visit would render a dozen pages nobody asked for. Use IntentLink, which waits for hover or focus.',
+  },
 ];
 
 describe('architecture', () => {
@@ -128,6 +138,7 @@ describe('architecture', () => {
 
   it('found the source tree', () => {
     expect(files.length).toBeGreaterThan(50);
+    expect(files.filter((file) => SHELL.has(file.relative))).toHaveLength(SHELL.size);
   });
 
   it.each(RULES.map((rule) => [rule.name, rule] as const))('%s', (_name, rule) => {
