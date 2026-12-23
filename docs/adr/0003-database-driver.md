@@ -47,10 +47,21 @@ effects. A one-shot script gains nothing from pooling anyway. `scripts/` prefer
 `DATABASE_URL_UNPOOLED` when it exists and fall back to `DATABASE_URL` for a
 plain Postgres with a single endpoint.
 
-The pool is small (`max: 3`) and cached on `globalThis`. A serverless instance
-serves one request at a time, so a large pool only multiplies idle connections
-across instances; fan-out is the pooled endpoint's job. The `globalThis` cache
-stops Next.js' dev-server module reloading from leaking a pool per edit.
+`scripts/provision-app-role.ts` needs both: it creates the role over the direct
+endpoint and prints the pooled one for `APP_DATABASE_URL`. It used to print the
+direct one, which works until a traffic spike starts enough instances to use up
+Postgres' connection limit, and then fails every request at once.
+
+The pool is small (`max: 3`) and cached on `globalThis`. A spike starts many
+serverless instances and each brings its own pool, so a large one only
+multiplies connections; fan-out is the pooled endpoint's job. The `globalThis`
+cache stops Next.js' dev-server module reloading from leaking a pool per edit.
+
+`attachDatabasePool` closes idle connections before Vercel suspends an instance.
+A suspended instance's timers do not run, so `idleTimeoutMillis` alone never
+fires there. The cost is a dependency on `@vercel/functions` and an instance
+kept awake for the five seconds the timeout takes. Outside Vercel it does
+nothing.
 
 ## Consequences
 

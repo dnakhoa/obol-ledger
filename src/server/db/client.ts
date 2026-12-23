@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { Pool } from 'pg';
+import { attachDatabasePool } from '@vercel/functions';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import * as schema from './schema';
 import { SetupRequiredError } from '../setup-error';
@@ -76,19 +77,31 @@ export function sslFor(url: string): false | { rejectUnauthorized: true } {
  *
  * Without the cache, Next.js' dev-server module reloading would leak a new pool
  * on every edit until Postgres refused connections. The pool is deliberately
- * small: a serverless instance serves one request at a time, so a large pool
- * only multiplies idle connections across instances — the pooled endpoint a
- * provider gives you is what handles fan-out.
+ * small: a traffic spike starts many serverless instances and each brings a
+ * pool of its own, so a large one only multiplies connections. Requests that
+ * share an instance queue for these three; the pooled endpoint a provider
+ * gives you is what handles fan-out across instances.
+ *
+ * `attachDatabasePool` is what makes the idle timeout true on Vercel. A
+ * suspended instance's timers stop with it, so without this an instance paused
+ * after its last request keeps its connections open for as long as it stays
+ * paused. With it, the instance stays awake until the timeout has closed them.
+ * That is also why the timeout is five seconds and not longer: it is now time
+ * an instance is kept running for nothing else. Anywhere but Vercel the call
+ * changes nothing.
  */
 function pool(): Pool {
   const url = connectionString();
-  globalThis.__obolPool ??= new Pool({
-    connectionString: url,
-    ssl: sslFor(url),
-    max: 3,
-    idleTimeoutMillis: 10_000,
-    connectionTimeoutMillis: 10_000,
-  });
+  if (!globalThis.__obolPool) {
+    globalThis.__obolPool = new Pool({
+      connectionString: url,
+      ssl: sslFor(url),
+      max: 3,
+      idleTimeoutMillis: 5_000,
+      connectionTimeoutMillis: 10_000,
+    });
+    attachDatabasePool(globalThis.__obolPool);
+  }
   return globalThis.__obolPool;
 }
 
