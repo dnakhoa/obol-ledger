@@ -1,6 +1,12 @@
 import { Pool } from 'pg';
 import { randomBytes } from 'node:crypto';
-import { describeTarget, schemaConnectionString, sslFor } from './connection';
+import {
+  applicationConnectionString,
+  describeTarget,
+  isDirectNeonEndpoint,
+  schemaConnectionString,
+  sslFor,
+} from './connection';
 
 /**
  * Creates the least-privilege role the application connects as.
@@ -28,8 +34,10 @@ import { describeTarget, schemaConnectionString, sslFor } from './connection';
  *
  *   DATABASE_URL=<owner url> pnpm tsx scripts/provision-app-role.ts
  *
- * It prints the connection string to set as APP_DATABASE_URL and nothing else;
- * the password is generated here and never stored in the repository.
+ * It prints the connection string to set as APP_DATABASE_URL; the password is
+ * generated here and never stored in the repository. The role is created over
+ * the direct endpoint, like all schema work, but the string printed is for the
+ * pooled one, which is what the application needs.
  */
 const ROLE = process.env['APP_DB_ROLE'] ?? 'obol_app';
 
@@ -89,13 +97,18 @@ async function main(): Promise<void> {
       throw new Error(`${ROLE} still bypasses row-level security; refusing to report success`);
     }
 
-    const appUrl = new URL(url);
+    const appUrl = new URL(applicationConnectionString());
     appUrl.username = ROLE;
     appUrl.password = password;
 
     console.log(`\n${ROLE} is NOSUPERUSER and NOBYPASSRLS, so policies apply to it.`);
     console.log('\nSet this as APP_DATABASE_URL:\n');
     console.log(appUrl.toString());
+    if (isDirectNeonEndpoint(appUrl.toString())) {
+      console.warn('\nWarning: this is the direct endpoint, not the pooled one. Under load the');
+      console.warn('application will run out of connections. Copy the pooled string from the');
+      console.warn('Neon console (its host contains "-pooler") and use this user and password.');
+    }
     console.log('\nThen redeploy, and check that /api/v1/health reports');
     console.log('tenantIsolation.enforced = true.');
   } finally {

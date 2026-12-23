@@ -37,6 +37,31 @@ export function schemaConnectionString(): string {
 }
 
 /**
+ * The endpoint the *application* should be given: the pooled one.
+ *
+ * The mirror image of `schemaConnectionString`, and separate from it because
+ * confusing the two is quiet. An application on the direct endpoint works
+ * perfectly until enough serverless instances are running to use up Postgres'
+ * connection limit, and then every request fails at once.
+ */
+export function applicationConnectionString(): string {
+  return process.env['DATABASE_URL'] ?? schemaConnectionString();
+}
+
+/**
+ * True for a Neon host that is not its pooler.
+ *
+ * Neon marks the pooled endpoint in the hostname, so there this can be known
+ * rather than suspected. Any other host is given the benefit of the doubt: a
+ * plain Postgres has only one endpoint, and it is the right one.
+ */
+export function isDirectNeonEndpoint(url: string): boolean {
+  const { hostname } = new URL(url);
+  const [endpoint = ''] = hostname.split('.');
+  return hostname.endsWith('.neon.tech') && !endpoint.endsWith('-pooler');
+}
+
+/**
  * TLS settings for anything that is not loopback.
  *
  * Returned as an explicit object rather than `true`, and rather than leaving it
